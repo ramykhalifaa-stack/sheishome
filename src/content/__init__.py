@@ -114,7 +114,6 @@ RETREATS_TALLY_URL = ""
 CYNC_TALLY_URL = ""
 SHE_ME_FORM_URL = ""
 SHE_ME_SOURCE = "SHE + ME interest"
-COFFEE_REGISTER_URL = ""      # where "Register here" goes (Coffee Conversations, "Not a conversation near you?"). Empty: the interim contact page
 INTERIM_INTEREST_URL = "/join/#contact"
 SHE_ME = {"url": SHE_ME_FORM_URL, "source": SHE_ME_SOURCE}
 DISCOVERY_CALL_URL = "https://shop.beacons.ai/sacredhumanexperience/c1c4c05b-bca3-4be7-9797-eeb9ba9348ac"   # founder, 28 November 2026 (tracking parameters removed)       # the booking link for the complimentary 20-minute call (Tools page). Empty: the button is off and says the link is coming
@@ -323,9 +322,9 @@ CC_BOOKING = {
 COFFEE_FIRST = dict(
     COFFEE_CONVERSATIONS,
     title="A different kind of\ncoffee morning.",
-    reg_title="Not a Conversation near you?",
-    reg_text="Register your location here and we\u2019ll look into making it happen.",
-    reg_cta="Register here", reg_url=COFFEE_REGISTER_URL or INTERIM_INTEREST_URL,
+    reg_title="Not a Coffee Conversation near you?",
+    reg_text="We\u2019d love to hear from you. Email us at hello@sheishome.co.uk and let us know where you\u2019d like to see SHE Coffee Conversations next.",
+    reg_email="hello@sheishome.co.uk",
     where_note="Our first gatherings are at Coughton Court and The Happy Witch in Warwick, with more locations across Warwickshire coming soon.",
     events=_FIRST_EVENTS,
     towns=[{"name": "Leamington Spa", "href": ""},          # register link to be added later

@@ -53,8 +53,7 @@
 <section class="sec cream2" id="coffee-register"><div class="wrap" style="text-align:center">
   <span class="k soft rv">{{ coffee.find }}</span>
   <h2 class="rv d1" style="margin:12px 0 14px">{{ coffee.reg_title }}</h2>
-  <p class="lede rv d2" style="margin:0 auto 28px">{{ coffee.reg_text }}</p>
-  <a class="btn rv d3" href="{{ coffee.reg_url }}"{% if coffee.reg_url.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{{ coffee.reg_cta }} {{ arrow() }}</a>
+  <p class="lede rv d2" style="margin:0 auto">{% for seg in coffee.reg_text.split(coffee.reg_email) %}{{ seg }}{% if not loop.last %}<a style="border-bottom:1px solid currentColor;font-weight:500" href="mailto:{{ coffee.reg_email }}?subject=Coffee%20Conversations%20near%20me">{{ coffee.reg_email }}</a>{% endif %}{% endfor %}</p>
 </div></section>
 </div>
 {% endblock %}

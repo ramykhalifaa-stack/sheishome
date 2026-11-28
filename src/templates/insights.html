@@ -12,6 +12,14 @@
   <div class="ins-empty" hidden>Nothing has been recorded yet. The figures appear here as soon as a table starts choosing questions.</div>
 
   <div class="ins-grid">
+  <section class="ins-card ins-track" id="tracker">
+    <h2><i>00</i>Website activity from the QR code</h2>
+    <p class="ins-note">What visitors who scanned the QR code do on the website.</p>
+    <p>Visitors who arrive from the QR code are asked once whether we may follow their visit. Only those who say yes are recorded: the pages they open, what they tap, how far they scroll, which booking choices they make and which buttons take them off the site. Anything typed into a form is hidden, and no cookies are used.</p>
+    {% if tracker.embed %}<iframe class="ins-frame" src="{{ tracker.embed }}" title="Website activity" loading="lazy"></iframe>{% endif %}
+    <p class="ins-trackbtn"><a class="tlink" href="{{ tracker.dashboard }}" target="_blank" rel="noopener">Open the live activity dashboard</a><span>Sign-in required. QR link to share: <code>https://www.sheishome.co.uk/?src=qr</code></span></p>
+  </section>
+
     <section class="ins-card ins-overview"><h2><i>01</i>Event overview</h2><p class="ins-note">At a glance.</p>
       <div class="ins-over">
         <div class="ins-where"><b class="ins-name"></b><span class="ins-place"></span><span class="ins-date"></span></div>

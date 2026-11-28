@@ -108,6 +108,66 @@
     });
   });
 
+  // Visitor tracking for people who arrive from our QR code. Nothing is recorded unless the visitor says yes.
+  // Only visitors whose link carries ?src=qr are ever asked, and only after a yes does any tracking start.
+  // PostHog is our own copy of the library (no third-party script), stores nothing in cookies, and hides
+  // everything typed into forms. The choice is remembered on the device (she-track) so it is only asked once.
+  (function () {
+    var KEY = 'phc_kBDSryjLaei8n5omhRVSUHA7rW7zixmhckZHk55xDknx', HOST = 'https://us.i.posthog.com';
+    var LIB = '/static/js/posthog-1.455.4.js';
+    function get(store, k) { try { return window[store].getItem(k); } catch (e) { return null; } }
+    function set(store, k, v) { try { window[store].setItem(k, v); } catch (e) { } }
+    function del(store, k) { try { window[store].removeItem(k); } catch (e) { } }
+    var ph = null, live = false;
+    window.sheTrack = function (name, props) { if (live && ph) { try { ph.capture(name, props || {}); } catch (e) { } } };
+
+    function start() {
+      if (live || !window.fetch) return;
+      import(LIB).then(function (m) {
+        ph = m.default;
+        ph.init(KEY, {
+          api_host: HOST, persistence: 'sessionStorage', person_profiles: 'identified_only',
+          autocapture: true, capture_pageview: true, capture_pageleave: true, capture_heatmaps: true, capture_dead_clicks: true,
+          disable_surveys: true, advanced_disable_flags: true,
+          session_recording: { maskAllInputs: true, maskTextSelector: '[data-ph-mask]' }
+        });
+        ph.register({ source: 'qr', site: 'sheishome.co.uk' });
+        live = true;
+        showPill();
+      }).catch(function () { });
+    }
+    function stop() {
+      set('localStorage', 'she-track', 'no'); del('sessionStorage', 'she-qr');
+      if (ph) { try { ph.opt_out_capturing(); ph.stopSessionRecording(); } catch (e) { } }
+      live = false;
+      var pill = document.getElementById('she-track-pill'); if (pill) pill.remove();
+    }
+    function bar(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; document.body.appendChild(d); return d; }
+    function showPill() {
+      if (document.getElementById('she-track-pill')) return;
+      var d = bar('she-track-pill', '<span>Activity tracking is on</span><button type="button">Turn off</button>');
+      d.id = 'she-track-pill'; d.querySelector('button').addEventListener('click', stop);
+    }
+    function ask() {
+      var d = bar('she-track-ask', '<p><b>Help us improve this website?</b> You scanned our QR code. With your OK, we will record how you move around the site (the pages you visit, what you tap, how far you scroll and your screen, with anything you type hidden). It is stored with PostHog in the USA, uses no cookies, and you can turn it off at any time.</p><div><button type="button" class="y">Yes, that is fine</button><button type="button" class="n">No thanks</button></div>');
+      d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Tracking choice');
+      d.querySelector('.y').addEventListener('click', function () { set('localStorage', 'she-track', 'yes'); set('sessionStorage', 'she-qr', '1'); d.remove(); start(); });
+      d.querySelector('.n').addEventListener('click', function () { set('localStorage', 'she-track', 'no'); d.remove(); });
+    }
+    var fromQr = /^qr$/i.test(new URLSearchParams(location.search).get('src') || '');
+    var choice = get('localStorage', 'she-track');
+    if (choice === 'yes' && (fromQr || get('sessionStorage', 'she-qr') === '1')) { set('sessionStorage', 'she-qr', '1'); start(); }
+    else if (fromQr && choice !== 'no') ask();
+
+    // Outbound and email links: which booking buttons are actually used.
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.protocol === 'mailto:' || u.origin !== location.origin) window.sheTrack('outbound_click', { href: a.href.split('?')[0], text: (a.textContent || '').trim().slice(0, 60), page: location.pathname });
+    }, true);
+  })();
+
   // SHE + ME pop-up: opens from the card, closes with the x, the backdrop or Escape. Without scripts the
   // link's #target opens it, so the form is still reachable.
   (function () {
@@ -145,7 +205,7 @@
       btn.href = url; btn.classList.remove('is-off'); btn.setAttribute('aria-disabled', 'false'); btn.removeAttribute('tabindex');
       hint.textContent = typeName(state.type) + ': ' + (s.venue ? s.venue + ', ' : '') + s.dow + ' ' + s.day + ' ' + s.mon + '. The checkout opens in a new tab.';
     }
-    function pickDate(id) { state.sid = id; typesBox.hidden = false; refresh(); }
+    function pickDate(id) { state.sid = id; typesBox.hidden = false; refresh(); var x = session(); window.sheTrack && x && window.sheTrack('coffee_date_selected', { location: x.loc, date: x.iso, venue: x.venue }); }
     function renderDates() {
       list.innerHTML = ''; state.sid = ''; state.type = '';
       typesBox.hidden = true;
@@ -162,9 +222,9 @@
       });
       refresh();
     }
-    loc.addEventListener('change', renderDates);
-    typesBox.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', function () { state.type = i.value; refresh(); }); });
-    btn.addEventListener('click', function (e) { if (btn.getAttribute('aria-disabled') === 'true' || !btn.getAttribute('href')) e.preventDefault(); });
+    loc.addEventListener('change', function () { renderDates(); window.sheTrack && window.sheTrack('coffee_location_selected', { location: loc.value }); });
+    typesBox.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', function () { state.type = i.value; refresh(); var x = session(); window.sheTrack && window.sheTrack('coffee_type_selected', { location: x && x.loc, date: x && x.iso, booking_type: i.value }); }); });
+    btn.addEventListener('click', function (e) { if (btn.getAttribute('aria-disabled') === 'true' || !btn.getAttribute('href')) { e.preventDefault(); return; } var x = session(); window.sheTrack && window.sheTrack('coffee_book_click', { location: x && x.loc, date: x && x.iso, booking_type: state.type }); });
     btn.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Spacebar') && btn.getAttribute('href')) { e.preventDefault(); btn.click(); } });
     off(data.hint);
   })();

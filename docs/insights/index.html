@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <meta name="theme-color" content="#F7F4EF">
 <style>@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 600;font-display:swap;src:url(/static/fonts/playfair-display.woff2) format('woff2')}@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 700;font-display:swap;src:url(/static/fonts/dm-sans.woff2) format('woff2')}</style>
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/playfair-display.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/static/fonts/dm-sans.woff2" crossorigin><link rel="stylesheet" href="/static/css/site.css?v=56cd7e92">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/playfair-display.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/static/fonts/dm-sans.woff2" crossorigin><link rel="stylesheet" href="/static/css/site.css?v=17412efe">
 
 </head>
 <body>
@@ -38,6 +38,13 @@
   <div class="ins-empty" hidden>Nothing has been recorded yet. The figures appear here as soon as a table starts choosing questions.</div>
 
   <div class="ins-grid">
+  <section class="ins-card ins-track" id="tracker">
+    <h2><i>00</i>Website activity from the QR code</h2>
+    <p class="ins-note">What visitors who scanned the QR code do on the website.</p>
+    <p>Visitors who arrive from the QR code are asked once whether we may follow their visit. Only those who say yes are recorded: the pages they open, what they tap, how far they scroll, which booking choices they make and which buttons take them off the site. Anything typed into a form is hidden, and no cookies are used.</p>
+    <p class="ins-trackbtn"><a class="tlink" href="https://us.posthog.com/project/707793/dashboard/2426635" target="_blank" rel="noopener">Open the live activity dashboard</a><span>Sign-in required. QR link to share: <code>https://www.sheishome.co.uk/?src=qr</code></span></p>
+  </section>
+
     <section class="ins-card ins-overview"><h2><i>01</i>Event overview</h2><p class="ins-note">At a glance.</p>
       <div class="ins-over">
         <div class="ins-where"><b class="ins-name"></b><span class="ins-place"></span><span class="ins-date"></span></div>
@@ -93,7 +100,7 @@
     <div class="line">A more conscious, connected way of being.</div>
   </div>
 </footer>
-<script src="/static/js/site.js?v=9d2e6388" defer></script>
+<script src="/static/js/site.js?v=10d7bc3b" defer></script>
 <script>
 /* The figures come from Rose. This page holds no data of its own and stores nothing. */
 (function () {

@@ -342,6 +342,8 @@ COFFEE_WARWICK = {
 def _days(dates):
     """'14, 22 and 29 November' (or '14 November' for one date, or both months if they differ)."""
     parts = [(d["day"], d["mon"]) for d in dates]
+    if not parts:            # every date has passed: nothing to list (this used to crash the build)
+        return ""
     if len({m for _, m in parts}) == 1:
         days = [str(day) for day, _ in parts]
         return (days[0] if len(days) == 1 else ", ".join(days[:-1]) + " and " + days[-1]) + " " + parts[0][1]
@@ -778,10 +780,12 @@ XMAS_TERMS = {'kicker': 'SHE Christmas Gathering', 'title': 'Booking Terms & Con
 TRACKER = {"dashboard": "https://us.posthog.com/project/707793/dashboard/2426635",
            "embed": ""}          # paste PostHog's shared-dashboard link here (Dashboard > Share) to show the charts on /insights/
 
+from .collective import EDITIONS as COLLECTIVE_EDITIONS, LATEST as COLLECTIVE_LATEST, LANDING as COLLECTIVE_LANDING, QUOTE as COLLECTIVE_QUOTE, QUOTE_SIDE as COLLECTIVE_QUOTE_SIDE
+
 def pages() -> list[dict]:
     out = [
         page("/", "home.html", "SHE is home. For every chapter of becoming", "A space to feel, explore, and come back to yourself. Find your chapter, gather in real life, explore conversations and journals.", "home-hero", orb=True, chapters=CHAPTERS, home_events=HOME_EVENTS),
-        page("/about/", "about.html", "About SHE", "What started with a journal became an experience. Where SHE came from, and why it is about both becoming and belonging.", "about-hero"),
+        page("/about/", "about.html", "About SHE", "What started with a journal became an experience. Where SHE came from, and why it is about both becoming and belonging.", "about-hero", collective=COLLECTIVE_LATEST),
         page("/gather/christmas-gathering/", "gather_christmas.html", "The SHE Christmas Gathering", "An evening of connection, conversation and festive celebrations with the SHE community. 18 December 2026, The Moat House Teepee, near Alcester.", "ev-xmas", g=GATHER_XMAS),
         page("/gather/receiving-holding-growing/", "gather_rhg.html", "Receiving, Holding & Growing", "A different relationship with money begins here. Money, self-worth and sustainable abundance. Coming January 2027: join the waitlist.", "ev-rhg", g=GATHER_RHG),
         page("/gather/she-me/", "gather_sheme.html", "SHE + ME: Dream catcher Workshop", "Two experiences. One shared moment. A creative workshop for two generations: a little time for her, a little time for them, and a dream catcher to make together. 16 January 2027.", "sheme-card", g=SHE_ME_PAGE),
@@ -801,7 +805,7 @@ def pages() -> list[dict]:
              pillars=[("home", "A beautiful place", "Chosen intentionally for the experience."), ("leaf", "Something to explore", "A theme, a practice or a new perspective."), ("sun", "A SHE experience", "Thoughtfully curated and unique to each retreat."), ("people", "Real connection", "Genuine conversations and a supportive community of women."), ("heart", "Your SHE journal", "A lasting record of your experience to take home.")],
              journal="Every woman receives a SHE journal as part of the retreat experience. Choose your colour before you arrive, and make it yours, a place for thoughts, reflections, creativity and memories.",
              current=None, was_current={"name": "The Scottish Hills", "theme": "Sound · Stillness · Connection", "dates": "17 to 21 April 2026", "place": "Scottish Highlands, UK", "group": "A small group experience", "img": "scottish-about", "href": "/gather/retreats/the-scottish-hills/"}),
-        page("/join/", "join.html", "Join SHE", "Come in. Stay a while. Join the SHE Letter and the community.", "join-hero", orb=True),
+        page("/join/", "join.html", "Join SHE", "Come in. Stay a while. Join the SHE Letter and the community.", "join-hero", orb=True, collective=COLLECTIVE_LATEST),
         page("/chapters/", "chapters.html", "The Chapters", "Wherever you are, you belong here. Six chapters. Find the one that feels most like you.", "chapters-hero", chapters=CHAPTERS),
     ]
     if COFFEE_PAGE == "first" and WARWICK_BEACONS_FORM:
@@ -896,6 +900,9 @@ def pages() -> list[dict]:
              "What the table chose, and how it felt.", unlisted=True, tracker=TRACKER),
         # SHE Christmas, 18 December 2026: the evening, its partners and its charity.
         page("/coffee-conversations/", "coffee_landing.html", "SHE Coffee Conversations, book your place", "A different kind of coffee morning. Good coffee, better questions, conversations worth having. Choose your town and date and book your place.", "cc-hero", standalone=True, cc=CC),
+        page("/collective/", "collective.html", "The SHE Collective", "Our own monthly digital publication: community, conversations, events, stories and ideas from SHE.", "ev-xmas", editions=COLLECTIVE_EDITIONS, latest=COLLECTIVE_LATEST, land=COLLECTIVE_LANDING),
+        page("/collective/december-2026/", "collective_edition.html", "The SHE Collective, "+COLLECTIVE_EDITIONS[0]["month"], COLLECTIVE_EDITIONS[0]["desc"], COLLECTIVE_EDITIONS[0]["cover"], ed=COLLECTIVE_EDITIONS[0], editions=COLLECTIVE_EDITIONS, quote=COLLECTIVE_QUOTE, quote_side=COLLECTIVE_QUOTE_SIDE),
+        page("/collective/november-2026/", "collective_edition.html", "The SHE Collective, "+COLLECTIVE_EDITIONS[1]["month"], COLLECTIVE_EDITIONS[1]["desc"], COLLECTIVE_EDITIONS[1]["cover"], ed=COLLECTIVE_EDITIONS[1], editions=COLLECTIVE_EDITIONS, quote=COLLECTIVE_QUOTE, quote_side=COLLECTIVE_QUOTE_SIDE),
         page("/christmas/", "christmas.html", "SHE Christmas", "An evening of connection, celebration and a little Christmas magic. 18 December 2026, The Moat House Inn, nr Alcester.", "xmas-mug", standalone=True, xm=XMAS),
         page("/christmas/partners/", "christmas_partners.html", "SHE Christmas partners, the people behind the magic", "Meet the women and independent businesses making SHE Christmas extra special.", "xmas-mug", standalone=True, xm=XMAS),
         page("/christmas-terms/", "christmas_terms.html", "Booking Terms & Conditions, SHE Christmas Gathering", "The booking terms and conditions for the SHE Christmas Gathering.", "xmas-mug", standalone=True, xm=XMAS, t=XMAS_TERMS),

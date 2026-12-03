@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_collective.html" import masthead, cta, pic %}
+{# The landing page of The SHE Collective: the latest edition up front, previous editions beneath. #}
+{% block content %}
+<section class="shc">
+  <div class="shc-wrap">
+    <p class="shc-landk">{{ land.kicker }}</p>
+    {{ masthead() }}
+    <div class="shc-bar"><span>A brighter, more connected you</span><span>Our monthly publication</span><span>UK &middot; UAE &middot; Online &middot; In person</span></div>
+    <p class="shc-strap">{{ land.strap }}</p>
+
+    <h2 class="shc-lab">{{ land.latest_title }}</h2>
+    <a class="shc-feature" href="/collective/{{ latest.slug }}/">
+      {{ pic(latest.cover, latest.cover_alt, "wide") }}
+      <div>
+        <span class="shc-kick">{{ latest.label }}</span>
+        <h3>{{ latest.month }}</h3>
+        <p>{{ latest.teaser }}</p>
+        <span class="shc-cta"><svg class="ar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>Read the {{ latest.month.split(" ")[0] }} edition</span></span>
+      </div>
+    </a>
+
+    {% if editions|length > 1 %}
+    <h2 class="shc-lab">{{ land.previous_title }}</h2>
+    <div class="shc-prev">
+      {% for e in editions[1:] %}
+      <a href="/collective/{{ e.slug }}/">
+        {{ pic(e.cover, e.cover_alt) }}
+        <div><span class="shc-kick">{{ e.label }}</span><h3>{{ e.month }}</h3><p>{{ e.teaser }}</p><span class="shc-link">Read the {{ e.month.split(" ")[0] }} edition &rarr;</span></div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <p class="shc-about">{{ land.about }}</p>
+  </div>
+</section>
+{% endblock %}

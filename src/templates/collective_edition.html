@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% from "_collective.html" import masthead, cta, pic %}
+{# One edition of The SHE Collective, on its own page. Warm cream paper, editorial layout, one column on a phone. #}
+{% block content %}
+<article class="shc">
+  <div class="shc-wrap">
+    <nav class="shc-top" aria-label="The SHE Collective"><a href="/collective/">&larr; All editions</a><span>{{ ed.label }}</span></nav>
+    {{ masthead("/collective/") }}
+    <div class="shc-bar">{% for b in ed.bar %}<span>{{ b }}</span>{% endfor %}</div>
+
+    <section class="shc-note">
+      <div class="shc-notel">
+        <p class="shc-hello">{{ ed.note.hello }}</p>
+        {% for p in ed.note.left %}<p>{{ p }}</p>{% endfor %}
+      </div>
+      <figure class="shc-hero"><img src="/static/img/{{ ed.note.image }}.webp" alt="{{ ed.note.image_alt }}" sizes="(max-width:900px) 92vw, 460px"></figure>
+      <div class="shc-noter">
+        {% for p in ed.note.right %}<p>{{ p }}</p>{% endfor %}
+        <p class="shc-sign">{{ ed.note.sign }}</p>
+      </div>
+    </section>
+
+    <aside class="shc-quote" aria-label="What SHE is">
+      <p>&ldquo;{{ quote }}&rdquo;</p>
+      <ul>{% for q in quote_side %}<li>{{ q }}</li>{% endfor %}</ul>
+    </aside>
+
+    <div class="shc-grid">
+      {% for s in ed.sections %}
+      <section class="shc-sec{% if s.wide %} wide{% endif %}" id="s{{ s.num }}">
+        {% if s.image %}{{ pic(s.image, s.image_alt) }}{% endif %}
+        <div class="shc-sectx">
+          {% if s.kicker %}<span class="shc-kick">{{ s.kicker }}</span>{% endif %}
+          <h2><i>{{ s.num }}</i>{{ s.title }}</h2>
+          {% for b in s.blocks %}
+          <div class="shc-block">
+            {% if b.image %}{{ pic(b.image, b.image_alt, "small") }}{% endif %}
+            {% if b.h %}<h3>{{ b.h }}</h3>{% endif %}
+            {% if b.details %}<p class="shc-det">{% for d in b.details %}<span>{{ d }}</span>{% endfor %}</p>{% endif %}
+            {% for p in b.paras %}<p>{{ p }}</p>{% endfor %}
+            {% if b.callout %}<div class="shc-call"><b>{{ b.callout[0] }}</b>{% for p in b.callout[1:] %}<p>{{ p }}</p>{% endfor %}</div>{% endif %}
+            {% if b.tagline %}<p class="shc-tag">{{ b.tagline }}</p>{% endif %}
+            {% if b.ctas %}<div class="shc-ctas">{% for label, url, ext in b.ctas %}{{ cta(label, url, ext) }}{% endfor %}</div>{% endif %}
+            {% if b.note %}<p class="shc-fine">{{ b.note }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+
+    <section class="shc-final">
+      {{ pic(ed.final.image, ed.final.image_alt, "wide") }}
+      <div>
+        <h2>{{ ed.final.title }}</h2>
+        {% for p in ed.final.paras %}<p>{{ p }}</p>{% endfor %}
+        <p class="shc-with">{{ ed.final.sign[0] }}<br><b>{{ ed.final.sign[1] }}</b><br>{{ ed.final.sign[2] }}</p>
+      </div>
+    </section>
+
+    <nav class="shc-eds" aria-label="Editions">
+      {% for e in editions %}
+        {% if e.slug != ed.slug %}<a href="/collective/{{ e.slug }}/"><span>{{ "Previous edition" if loop.index0 > editions.index(ed) else "Newer edition" }}</span><b>{{ e.month }}</b><em>{{ e.label }}</em></a>{% endif %}
+      {% endfor %}
+      <a href="/collective/"><span>The SHE Collective</span><b>All editions</b><em>Latest and previous</em></a>
+    </nav>
+  </div>
+</article>
+{% endblock %}

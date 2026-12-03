@@ -1,0 +1,16 @@
+{# Shared pieces of The SHE Collective: the masthead, an image and the call-to-action buttons. #}
+{% macro masthead(href="") -%}
+<header class="shc-mast">
+  {% if href %}<a href="{{ href }}" aria-label="The SHE Collective, all editions">{% endif %}
+  <span class="shc-the">The</span><span class="shc-name">SHE Collective</span>
+  {% if href %}</a>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro cta(label, url, external) -%}
+<a class="shc-cta" href="{{ url }}"{% if external %} target="_blank" rel="noopener"{% endif %}><svg class="ar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>{{ label }}</span></a>
+{%- endmacro %}
+
+{% macro pic(name, alt, cls="") -%}
+<div class="shc-pic {{ cls }}"><img src="/static/img/{{ name }}.webp" alt="{{ alt }}" sizes="(max-width:900px) 92vw, 380px" loading="lazy"></div>
+{%- endmacro %}
